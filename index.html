@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0a0f16" />
+    <!-- Title and boot logo placeholders are filled from src/meta.ts by the boot-screen plugin in vite.config.ts -->
+    <title>Forgeloop</title>
+    <!-- Link preview; share.jpg comes from design/blender-probe/forgeloop3/logo_pack.py (full address: previews ignore relative ones) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Forgeloop" />
+    <meta property="og:image" content="https://jona1245.github.io/gearfall/brand/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* K2.7 loading screen: inline so it paints before any JS/CSS bundle loads (no flash). */
+      html, body { margin: 0; background: #0a0f16; }
+      #boot-screen {
+        position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+        background: linear-gradient(rgba(12, 8, 18, 0) 38%, rgba(12, 8, 18, 0.62) 72%, rgba(12, 8, 18, 0.8)), url('brand/title.webp') center / cover,
+          radial-gradient(ellipse 80% 70% at 50% 42%, #18222f 0%, #0d131c 55%, #070b10 100%); /* Nachtlauf 3: Ladebild */
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        transition: opacity 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      #boot-screen.is-done { opacity: 0; pointer-events: none; }
+      #boot-screen::before {
+        content: ''; position: absolute; inset: 0; opacity: 0.5; pointer-events: none;
+        background-image: linear-gradient(rgba(160, 182, 210, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(160, 182, 210, 0.05) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+      }
+      .boot__inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3vh; width: min(620px, 78vw); }
+      .boot__logo img { display: block; margin: 0 auto; width: min(54vh, 70vw, 460px); height: auto; }
+      /* P9: Ladebalken = Zahnrad rollt auf einer Zahnstange von links nach rechts (Entwurf, Bilder aus Blender, ~40 KB). */
+      .boot__bar {
+        position: relative; width: min(380px, 80vw); aspect-ratio: 648 / 82; --x: 13.8%; --l: 13.8%; --f: 0;
+        background: url('brand/load-track.webp') 0 0 / 100% 100% no-repeat;
+      }
+      .boot__lit {
+        position: absolute; inset: 0; background: url('brand/load-track-lit.webp') 0 0 / 100% 100% no-repeat;
+        clip-path: inset(0 calc(100% - var(--l)) 0 0);
+      }
+      .boot__bar i {
+        position: absolute; left: calc(var(--x) - 5.25%); top: -6%; width: 10.5%; aspect-ratio: 1;
+        background: url('brand/load-gear.webp') calc(var(--f) * 20%) 0 / 600% 100% no-repeat;
+      }
+      .boot__label { color: #74859a; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; min-height: 1em; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-RVSRj9zq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B5a1019H.css">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="48x48" href="./icons/icon-48.png?v=eff1913e">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1a7d066d">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=10f9a2e7">
+  </head>
+  <body>
+    <div id="boot-screen" aria-busy="true">
+      <div class="boot__inner">
+        <div id="boot-logo" class="boot__logo"><span class="logo"><img class="logo__pic" src="brand/logo.webp" width="840" height="840" alt="Forgeloop" draggable="false"></span></div>
+        <div class="boot__bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b class="boot__lit"></b><i id="boot-bar-fill"></i></div>
+        <div id="boot-label" class="boot__label">Loading…</div>
+      </div>
+    </div>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="hud-root"></div>
+    </div>
+  </body>
+</html>
